@@ -249,4 +249,5 @@ Base: `reyman-diag-v0.1.zip` (el código de la v0.2 con el Wi-Fi no estaba dispo
 - **Permisos Android revisados**: Reyman (cámara, micrófono para vídeos de las OT, ubicación para el fichaje), Diag y Connect (Bluetooth y Wi-Fi local; Connect además huella), Revisiones (solo cámara). La política de privacidad de talleresreyman.com tiene que cubrirlos.
 - Revisiones ya tenía su carcasa (`apps/revisiones-nativo`, punto 27); el nombre en el móvil pasa a «Revisiones Reyman».
 - Pendiente: avisos push de la App Reyman en Android (FCM, `google-services.json`); de momento solo iOS.
-- **141 pruebas automáticas** (3 nuevas en `test/android-publicacion.test.js`).
+- Sin los secretos de la clave, el job compila el AAB **sin firmar** (rama `aab-<app>-sin-firmar`) para firmarlo fuera con `jarsigner` y hacer la primera subida a mano.
+- **142 pruebas automáticas** (4 nuevas en `test/android-publicacion.test.js`).

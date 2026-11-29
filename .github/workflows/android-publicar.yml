@@ -2,6 +2,7 @@
 # No se lanza sola: la llaman app-reyman-android.yml, diag-android.yml, connect-android.yml y revisiones-android.yml
 # cuando se lanzan a mano. Si «subir» es «no», solo compila; el AAB queda como artefacto y en la rama «aab-<app>».
 # La primera versión de cada app la sube José a mano en Play Console (Google no deja que la API haga la primera).
+# Sin los secretos de la clave, compila el AAB SIN firmar (rama «aab-<app>-sin-firmar») para firmarlo fuera con jarsigner.
 name: Android · publicación (común)
 on:
   workflow_call:
@@ -15,10 +16,10 @@ on:
       compilar_web:  { type: string, default: '' }
       subir:         { type: string, default: 'no' }     # no · si · borrador
     secrets:
-      KEYSTORE_B64:  { required: true }
-      KEYSTORE_PASS: { required: true }
-      KEY_ALIAS:     { required: true }
-      KEY_PASS:      { required: true }
+      KEYSTORE_B64:  { required: false }
+      KEYSTORE_PASS: { required: false }
+      KEY_ALIAS:     { required: false }
+      KEY_PASS:      { required: false }
       PLAY_SERVICE_ACCOUNT_JSON: { required: false }
 jobs:
   release:
@@ -56,8 +57,15 @@ jobs:
           CODE=$((1000 + ${{ github.run_number }}))
           echo "VERSION=$V" >> $GITHUB_ENV
           echo "CODE=$CODE" >> $GITHUB_ENV
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/subida.jks"
-          node "$GITHUB_WORKSPACE/scripts/android-publicacion.mjs" . "$CODE" "$V"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/subida.jks"
+            echo "FIRMA=si" >> $GITHUB_ENV; echo "RAMA=${{ inputs.rama }}" >> $GITHUB_ENV; echo "SUFIJO=" >> $GITHUB_ENV
+            node "$GITHUB_WORKSPACE/scripts/android-publicacion.mjs" . "$CODE" "$V"
+          else
+            echo "::warning::Faltan los secretos de la clave de subida: AAB SIN firmar"
+            echo "FIRMA=no" >> $GITHUB_ENV; echo "RAMA=${{ inputs.rama }}-sin-firmar" >> $GITHUB_ENV; echo "SUFIJO=_sin_firmar" >> $GITHUB_ENV
+            node "$GITHUB_WORKSPACE/scripts/android-publicacion.mjs" . "$CODE" "$V" sin-firma
+          fi
       - name: AAB firmado
         working-directory: ${{ inputs.carpeta }}/android
         env:
@@ -69,29 +77,31 @@ jobs:
       - name: Comprobar la firma y el nombre
         run: |
           set -eo pipefail
-          F="${{ inputs.nombre }}_v${VERSION}_${CODE}.aab"
+          F="${{ inputs.nombre }}_v${VERSION}_${CODE}${SUFIJO}.aab"
           cp android/app/build/outputs/bundle/release/app-release.aab "$F"
-          jarsigner -verify "$F" | tail -1
-          jarsigner -verify "$F" | grep -q "jar verified"
+          if [ "$FIRMA" = si ]; then
+            jarsigner -verify "$F" | tail -1
+            jarsigner -verify "$F" | grep -q "jar verified"
+          fi
           rm -f "$RUNNER_TEMP/subida.jks"
           echo "AAB=$F" >> $GITHUB_ENV
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.nombre }}_v${{ env.VERSION }}_${{ env.CODE }}_aab
+          name: ${{ inputs.nombre }}_v${{ env.VERSION }}_${{ env.CODE }}${{ env.SUFIJO }}_aab
           path: ${{ inputs.carpeta }}/${{ env.AAB }}
           retention-days: 30
-      # Copia también en la rama «aab-<app>» (un solo commit): los artefactos de Actions no se pueden descargar desde la sesión
+      # Copia también en la rama «aab-<app>» (o «aab-<app>-sin-firmar») (un solo commit): los artefactos de Actions no se pueden descargar desde la sesión
       - name: Guardar en la rama aab
         run: |
           mkdir -p /tmp/aab && cp "$AAB" /tmp/aab/
           cd /tmp/aab
-          git init -q -b ${{ inputs.rama }}
+          git init -q -b "$RAMA"
           git config user.name "Reyman CI"
           git config user.email "ci@talleresreyman.es"
           git add . && git commit -qm "${{ inputs.nombre }} v${VERSION} (${CODE}) · AAB para Google Play (${GITHUB_SHA::7})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ${{ inputs.rama }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$RAMA"
       - name: Subir a Google Play (prueba interna)
-        if: inputs.subir != 'no'
+        if: inputs.subir != 'no' && env.FIRMA == 'si'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

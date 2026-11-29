@@ -4,13 +4,13 @@
 //    nunca se escriben en el proyecto),
 //  - pone versionCode y versionName,
 //  - comprueba que compileSdk y targetSdk llegan al nivel que pide Google Play.
-//   node scripts/android-publicacion.mjs <carpeta de la app> <versionCode> <versionName>
+//   node scripts/android-publicacion.mjs <carpeta de la app> <versionCode> <versionName> [sin-firma]
 import fs from 'node:fs';
 import path from 'node:path';
 
 export const SDK_MINIMO = 36; // Google Play: Android 16 (API 36) para apps nuevas y actualizaciones
 
-export function bloqueGradle(versionCode, versionName) {
+export function bloqueGradle(versionCode, versionName, firmar = true) {
   if (!/^\d+$/.test(String(versionCode))) throw new Error('versionCode tiene que ser un número entero');
   if (!/^\d+\.\d+\.\d+$/.test(versionName)) throw new Error('versionName tiene que ser X.Y.Z');
   return `
@@ -20,7 +20,7 @@ android {
         versionCode ${versionCode}
         versionName "${versionName}"
     }
-    signingConfigs {
+${firmar ? `    signingConfigs {
         subida {
             storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
             storePassword System.getenv("ANDROID_KEYSTORE_PASS")
@@ -33,7 +33,7 @@ android {
             signingConfig signingConfigs.subida
         }
     }
-}
+` : ''}}
 `;
 }
 
@@ -43,7 +43,8 @@ export function nivelesSdk(variables) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
-  const [dir, versionCode, versionName] = process.argv.slice(2);
+  const [dir, versionCode, versionName, modo] = process.argv.slice(2);
+  const firmar = modo !== 'sin-firma'; // sin secretos: AAB sin firmar, se firma luego con jarsigner
   if (!dir || !versionCode || !versionName) {
     console.error('Uso: node scripts/android-publicacion.mjs <carpeta de la app> <versionCode> <versionName>');
     process.exit(1);
@@ -56,7 +57,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   }
   const gradle = path.join(android, 'app', 'build.gradle');
   let g = fs.readFileSync(gradle, 'utf8');
-  if (!g.includes('signingConfigs.subida')) g += bloqueGradle(versionCode, versionName);
+  if (!g.includes('scripts/android-publicacion.mjs')) g += bloqueGradle(versionCode, versionName, firmar);
   fs.writeFileSync(gradle, g);
-  console.log(`build.gradle: firma de subida, versionCode ${versionCode}, versionName ${versionName} · SDK ${compileSdk}/${targetSdk}`);
+  console.log(`build.gradle: ${firmar ? 'firma de subida' : 'SIN firma'}, versionCode ${versionCode}, versionName ${versionName} · SDK ${compileSdk}/${targetSdk}`);
 }

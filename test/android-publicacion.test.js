@@ -37,3 +37,9 @@ test('los 4 workflows Android llaman a la publicación con su paquete', () => {
     assert.match(y, /assembleDebug/, f);  // el APK de prueba sigue
   }
 });
+
+test('sin secretos: AAB sin firmar (se firma luego con jarsigner)', () => {
+  const b = bloqueGradle(1001, '1.0.0', false);
+  assert.match(b, /versionCode 1001\b/);
+  assert.doesNotMatch(b, /signingConfig/);
+});
