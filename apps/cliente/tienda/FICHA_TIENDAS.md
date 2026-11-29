@@ -178,6 +178,6 @@ Reyman Connect is the customer app of Talleres Reyman, a car repair shop in Arga
 
 ## 5. Pendiente antes de enviar
 
-1. **Política de privacidad** en `talleresreyman.com/politica-de-privacidad`: que nombre la app Reyman Connect y cubra lo de arriba (nombre, móvil, datos del coche, fotos del cuadro, prediagnóstico con IA, Bluetooth y Face ID/huella solo en el móvil) y cómo pedir el borrado. Pendiente de revisión de Antonio Quesada (protección de datos).
+1. **Política de privacidad** (borrador en `POLITICA_PRIVACIDAD.md`, falta el CIF y la revisión de Antonio Quesada) publicada en `talleresreyman.com/politica-de-privacidad`: que nombre la app Reyman Connect y cubra lo de arriba (nombre, móvil, datos del coche, fotos del cuadro, prediagnóstico con IA, Bluetooth y Face ID/huella solo en el móvil) y cómo pedir el borrado. Pendiente de revisión de Antonio Quesada (protección de datos).
 2. **Enlace de prueba** para Google y Apple: cliente de prueba (no real) en el área de clientes, enlace creado el mismo día que se envía.
 3. **Vendedor en Apple**: la cuenta de desarrollador de Apple es **particular** (sale el nombre de José en la tienda). Para que salga «Talleres Reyman SL» hay que pasarla a organización (con el D-U-N-S 472385962) o abrir otra de organización. No impide publicar.
