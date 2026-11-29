@@ -55,6 +55,9 @@ if (plataforma === 'android') {
     NSBluetoothAlwaysUsageDescription: 'Reyman Connect usa el Bluetooth para conectar con el adaptador OBD de tu coche.',
     NSLocalNetworkUsageDescription: 'Reyman Connect se conecta por Wi-Fi con el adaptador OBD de tu coche (por ejemplo, WiCAN Pro).',
     NSFaceIDUsageDescription: 'Reyman Connect usa Face ID para proteger tu ficha del taller si pierdes el móvil.',
+    // «Le pasa algo al coche» → «Hacer o subir una foto» del cuadro (sin estas claves iOS cierra la app al pulsarlo)
+    NSCameraUsageDescription: 'Reyman Connect usa la cámara solo si quieres hacer una foto del cuadro o de la avería para enviarla al taller.',
+    NSPhotoLibraryUsageDescription: 'Reyman Connect abre tus fotos solo si quieres adjuntar una foto del cuadro o de la avería para el taller.',
   };
   for (const [k, v] of Object.entries(claves)) if (!x.includes(`<key>${k}</key>`)) x = x.replace(/<dict>/, `<dict>\n\t<key>${k}</key>\n\t<string>${v}</string>`);
   // Enlace reymanconnect://mitaller?t=… (página «abrir la app» del taller): abre la app ya vinculada
