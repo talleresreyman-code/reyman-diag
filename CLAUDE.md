@@ -35,5 +35,13 @@
 - Cuando una tarea esté terminada y las pruebas pasen: **subir directamente a `main`, sin abrir PR**.
 - Al terminar, decir **solo qué hay que actualizar y qué comprobar**.
 - **Instrucciones siempre completas**: qué archivo, qué comando exacto y en qué orden. El usuario no tiene experiencia con terminal.
+  - **Direcciones web siempre completas, con `https://`** y listas para copiar (en un bloque aparte), nunca abreviadas.
   - Actualizar el servidor: entrar al VPS y ejecutar `cd /opt/reyman-diag && bash deploy/actualizar.sh` (o botón «Actualizar» de la app, como administrador).
 - **Comunicación en español, de tú, respuestas cortas.**
+
+## Direcciones fijas (copiar tal cual)
+- Política de privacidad de las 4 apps (Play Console y App Store Connect): `https://talleresreyman.com/politica-de-privacidad-de-las-apps/`
+- Política de privacidad general de la web (Protection Report, no tocar): `https://talleresreyman.com/politica-de-privacidad/`
+- Política de cookies: `https://talleresreyman.com/politica-de-cookies/`
+- Web / soporte de las apps: `https://talleresreyman.com`
+- Play Console (cuenta TALLERES REYMAN SL, ID 4727438403447409012): `https://play.google.com/console/u/0/developers/4727438403447409012/users-and-permissions`
