@@ -78,7 +78,7 @@ Primera versión en la tienda.
 - Correo: `talleresreyman@gmail.com`
 - Teléfono: `+34 665 942 470`
 - Web / URL de soporte / URL de marketing: `https://talleresreyman.com`
-- Política de privacidad: `https://talleresreyman.com/politica-de-privacidad`
+- Política de privacidad (las 4 apps): `https://talleresreyman.com/politica-de-privacidad-apps/`
 - Copyright (Apple): `2026 Talleres Reyman SL`
 
 **Categoría**
@@ -105,7 +105,7 @@ Las capturas son de la app con datos de ejemplo (cliente «José», coches 1234K
 
 ## 3. Google Play · Contenido de la app (Play Console → Política → Contenido de la aplicación)
 
-**Política de privacidad**: `https://talleresreyman.com/politica-de-privacidad`
+**Política de privacidad**: `https://talleresreyman.com/politica-de-privacidad-apps/`
 
 **Acceso a la app**: elegir **«Toda o parte de la funcionalidad está restringida»** → **Añadir instrucciones**:
 ```
@@ -178,6 +178,6 @@ Reyman Connect is the customer app of Talleres Reyman, a car repair shop in Arga
 
 ## 5. Pendiente antes de enviar
 
-1. **Política de privacidad** (borrador en `docs/POLITICA_PRIVACIDAD.md`, vale para las 4 apps, falta el CIF y la revisión de Antonio Quesada) publicada en `talleresreyman.com/politica-de-privacidad`: que nombre la app Reyman Connect y cubra lo de arriba (nombre, móvil, datos del coche, fotos del cuadro, prediagnóstico con IA, Bluetooth y Face ID/huella solo en el móvil) y cómo pedir el borrado. Pendiente de revisión de Antonio Quesada (protección de datos).
+1. **Política de privacidad de las apps**: la general de la web (`/politica-de-privacidad/`, de Protection Report) no habla de las apps. Anexo para las 4 apps en `docs/POLITICA_PRIVACIDAD_APPS.html`, a publicar en WordPress como página `politica-de-privacidad-apps`. Que lo revise Protection Report / Antonio Quesada antes de publicarlo.
 2. **Enlace de prueba** para Google y Apple: cliente de prueba (no real) en el área de clientes, enlace creado el mismo día que se envía.
 3. **Vendedor en Apple**: la cuenta de desarrollador de Apple es **particular** (sale el nombre de José en la tienda). Para que salga «Talleres Reyman SL» hay que pasarla a organización (con el D-U-N-S 472385962) o abrir otra de organización. No impide publicar.
