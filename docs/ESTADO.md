@@ -250,4 +250,5 @@ Base: `reyman-diag-v0.1.zip` (el código de la v0.2 con el Wi-Fi no estaba dispo
 - Revisiones ya tenía su carcasa (`apps/revisiones-nativo`, punto 27); el nombre en el móvil pasa a «Revisiones Reyman».
 - Pendiente: avisos push de la App Reyman en Android (FCM, `google-services.json`); de momento solo iOS.
 - Sin los secretos de la clave, el job compila el AAB **sin firmar** (rama `aab-<app>-sin-firmar`) para firmarlo fuera con `jarsigner` y hacer la primera subida a mano.
+- **Hecho el 29/11/2026:** primeras versiones subidas a mano; 16 secretos de clave y `PLAY_SERVICE_ACCOUNT_JSON` en GitHub; cuenta de servicio `subida-play@reyman-play.iam.gserviceaccount.com` (proyecto de Google Cloud «Reyman Play», API Google Play Android Developer habilitada) invitada en Play Console → Usuarios y permisos con «Lanzar a pistas de prueba» y «Gestionar pistas de prueba» en las 4 apps. Primera subida automática correcta: Reyman Diag 0.4.17 (1009). El JSON se guarda en el OneDrive del taller junto a las claves.
 - **142 pruebas automáticas** (4 nuevas en `test/android-publicacion.test.js`).
