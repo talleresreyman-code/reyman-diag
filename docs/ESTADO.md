@@ -237,3 +237,16 @@ Base: `reyman-diag-v0.1.zip` (el código de la v0.2 con el Wi-Fi no estaba dispo
 - Sin zoom con doble toque ni pellizco (`touch-action: manipulation` y `user-scalable=no`).
 - El móvil se registra como «Reyman Connect (iPhone)» (el «·» lo quitaba el servidor).
 - **141 pruebas automáticas.**
+
+### 30. Publicación en Google Play de las 4 apps (29/11/2026)
+- Cuenta de Play Console de organización (TALLERES REYMAN SL), con las 4 apps creadas: App Reyman Taller (`es.talleresreyman.app`), Reyman Diag (`es.talleresreyman.diag`), Reyman Connect (`es.talleresreyman.connect`) y Revisiones Reyman (`es.talleresreyman.revisiones`). Firma de apps de Play: Google guarda la clave definitiva; la nuestra es solo la **clave de subida**.
+- **Claves de subida**: una por app (`upload-reyman.jks`, `upload-diag.jks`, `upload-connect.jks`, `upload-revisiones.jks`, alias `upload`, RSA 4096, válidas 30 años), entregadas a José el 29/11/2026 con sus contraseñas para el OneDrive (carpeta privada) y el gestor de contraseñas. No están en el repositorio. Si se pierde una: Play Console → la app → Integridad de la app → Solicitar cambio de clave de subida.
+- **Secretos de GitHub** (por app, `<APP>` = REYMAN, DIAG, CONNECT, REVISIONES): `ANDROID_<APP>_KEYSTORE_B64`, `ANDROID_<APP>_KEYSTORE_PASS`, `ANDROID_<APP>_KEY_ALIAS`, `ANDROID_<APP>_KEY_PASS`, y `PLAY_SERVICE_ACCOUNT_JSON` (cuenta de servicio con «Publicar en pruebas» en las 4 apps).
+- **AAB**: los 4 workflows Android (`app-reyman-android.yml`, `diag-android.yml`, `connect-android.yml`, `revisiones-android.yml`) siguen compilando el APK de prueba igual que antes. Al lanzarlos **a mano** compilan además el AAB firmado (job `release`, común en `android-publicar.yml`), que queda como artefacto y en la rama `aab-app`, `aab-diag`, `aab-connect` o `aab-revisiones`.
+  - `versionCode` = 1000 + número de ejecución; `versionName` = versión del `package.json`, la misma que en iOS.
+  - `scripts/android-publicacion.mjs` añade la firma (las contraseñas llegan por variables de entorno, nunca se escriben) y comprueba que `compileSdk`/`targetSdk` llegan a 36, el nivel que pide Google Play (Capacitor 8 ya trae 36).
+- **Subida a Play**: opción «subir» al lanzar el workflow: `no` (por defecto, solo compila), `si` (prueba interna, publicada a los probadores) o `borrador` (prueba interna sin publicar; usar si Play responde que la app aún es borrador). Usa `r0adkll/upload-google-play`. **La primera versión de cada app se sube a mano** en Play Console (Google no deja que la API haga la primera subida).
+- **Permisos Android revisados**: Reyman (cámara, micrófono para vídeos de las OT, ubicación para el fichaje), Diag y Connect (Bluetooth y Wi-Fi local; Connect además huella), Revisiones (solo cámara). La política de privacidad de talleresreyman.com tiene que cubrirlos.
+- Revisiones ya tenía su carcasa (`apps/revisiones-nativo`, punto 27); el nombre en el móvil pasa a «Revisiones Reyman».
+- Pendiente: avisos push de la App Reyman en Android (FCM, `google-services.json`); de momento solo iOS.
+- **141 pruebas automáticas** (3 nuevas en `test/android-publicacion.test.js`).

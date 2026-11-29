@@ -1,0 +1,102 @@
+# Versión de publicación para Google Play (AAB firmado con la clave de subida) · común a las 4 apps.
+# No se lanza sola: la llaman app-reyman-android.yml, diag-android.yml, connect-android.yml y revisiones-android.yml
+# cuando se lanzan a mano. Si «subir» es «no», solo compila; el AAB queda como artefacto y en la rama «aab-<app>».
+# La primera versión de cada app la sube José a mano en Play Console (Google no deja que la API haga la primera).
+name: Android · publicación (común)
+on:
+  workflow_call:
+    inputs:
+      carpeta:       { type: string, required: true }   # apps/taller-nativo
+      paquete:       { type: string, required: true }   # es.talleresreyman.diag
+      nombre:        { type: string, required: true }   # Reyman_Diag_App (nombre del archivo)
+      rama:          { type: string, required: true }   # aab-diag
+      version_desde: { type: string, required: true }   # package.json con la versión (relativo a la carpeta)
+      instalar:      { type: string, default: 'npm install --no-audit --no-fund' }
+      compilar_web:  { type: string, default: '' }
+      subir:         { type: string, default: 'no' }     # no · si · borrador
+    secrets:
+      KEYSTORE_B64:  { required: true }
+      KEYSTORE_PASS: { required: true }
+      KEY_ALIAS:     { required: true }
+      KEY_PASS:      { required: true }
+      PLAY_SERVICE_ACCOUNT_JSON: { required: false }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ${{ inputs.carpeta }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Dependencias
+        run: ${{ inputs.instalar }}
+      - name: Compilar la web de la app
+        if: inputs.compilar_web != ''
+        run: ${{ inputs.compilar_web }}
+      - name: Proyecto Android
+        run: |
+          npx cap add android
+          node scripts/preparar-nativo.mjs android
+          npx cap sync android
+      - name: Versión y firma
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          set -eo pipefail
+          V=$(node -p "require('${{ inputs.version_desde }}').version")
+          # versionCode: 1000 + número de ejecución (siempre sube); versionName: el mismo que en iOS
+          CODE=$((1000 + ${{ github.run_number }}))
+          echo "VERSION=$V" >> $GITHUB_ENV
+          echo "CODE=$CODE" >> $GITHUB_ENV
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/subida.jks"
+          node "$GITHUB_WORKSPACE/scripts/android-publicacion.mjs" . "$CODE" "$V"
+      - name: AAB firmado
+        working-directory: ${{ inputs.carpeta }}/android
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/subida.jks
+          ANDROID_KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: ./gradlew bundleRelease --no-daemon
+      - name: Comprobar la firma y el nombre
+        run: |
+          set -eo pipefail
+          F="${{ inputs.nombre }}_v${VERSION}_${CODE}.aab"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$F"
+          jarsigner -verify "$F" | tail -1
+          jarsigner -verify "$F" | grep -q "jar verified"
+          rm -f "$RUNNER_TEMP/subida.jks"
+          echo "AAB=$F" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.nombre }}_v${{ env.VERSION }}_${{ env.CODE }}_aab
+          path: ${{ inputs.carpeta }}/${{ env.AAB }}
+          retention-days: 30
+      # Copia también en la rama «aab-<app>» (un solo commit): los artefactos de Actions no se pueden descargar desde la sesión
+      - name: Guardar en la rama aab
+        run: |
+          mkdir -p /tmp/aab && cp "$AAB" /tmp/aab/
+          cd /tmp/aab
+          git init -q -b ${{ inputs.rama }}
+          git config user.name "Reyman CI"
+          git config user.email "ci@talleresreyman.es"
+          git add . && git commit -qm "${{ inputs.nombre }} v${VERSION} (${CODE}) · AAB para Google Play (${GITHUB_SHA::7})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ${{ inputs.rama }}
+      - name: Subir a Google Play (prueba interna)
+        if: inputs.subir != 'no'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ inputs.paquete }}
+          releaseFiles: ${{ inputs.carpeta }}/${{ env.AAB }}
+          releaseName: ${{ env.VERSION }} (${{ env.CODE }})
+          track: internal
+          status: ${{ inputs.subir == 'borrador' && 'draft' || 'completed' }}

@@ -1,6 +1,6 @@
 {
   "appId": "es.talleresreyman.revisiones",
-  "appName": "Revisiones",
+  "appName": "Revisiones Reyman",
   "webDir": "www",
   "server": {
     "url": "https://app.talleresreyman.es/revisiones/",

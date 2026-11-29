@@ -3,6 +3,12 @@
 name: Revisiones · Android
 on:
   workflow_dispatch:
+    inputs:
+      subir:
+        description: 'Subir a Google Play (prueba interna). «no» = solo compilar el AAB'
+        type: choice
+        default: 'no'
+        options: ['no', 'si', 'borrador']
   push:
     branches: [main]
     paths: ['apps/revisiones-nativo/**', '.github/workflows/revisiones-android.yml']
@@ -54,3 +60,20 @@ jobs:
           git config user.email "ci@talleresreyman.es"
           git add . && git commit -qm "Revisiones v${VERSION} (Android, ${GITHUB_SHA::7})"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk-revisiones
+  # Versión de publicación para Google Play (AAB firmado): solo al lanzarlo a mano
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/android-publicar.yml
+    with:
+      carpeta: apps/revisiones-nativo
+      paquete: es.talleresreyman.revisiones
+      nombre: Revisiones_Reyman
+      rama: aab-revisiones
+      version_desde: ./package.json
+      subir: ${{ inputs.subir }}
+    secrets:
+      KEYSTORE_B64: ${{ secrets.ANDROID_REVISIONES_KEYSTORE_B64 }}
+      KEYSTORE_PASS: ${{ secrets.ANDROID_REVISIONES_KEYSTORE_PASS }}
+      KEY_ALIAS: ${{ secrets.ANDROID_REVISIONES_KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.ANDROID_REVISIONES_KEY_PASS }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
